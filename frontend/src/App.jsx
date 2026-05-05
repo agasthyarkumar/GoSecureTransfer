@@ -1,37 +1,31 @@
 import { useState } from "react";
+import Login from "./components/Login";
+import Register from "./components/Register";
+import Dashboard from "./components/Dashboard";
 
 function App() {
-  const [status, setStatus] = useState("");
+  const [token, setToken] = useState(localStorage.getItem("token"));
+  const [mode, setMode] = useState("login");
 
-  const handleUpload = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+  if (!token) {
+    return (
+      <div>
+        {mode === "login" ? (
+          <>
+            <Login setToken={setToken} />
+            <p onClick={() => setMode("register")}>New user? Register</p>
+          </>
+        ) : (
+          <>
+            <Register />
+            <p onClick={() => setMode("login")}>Already have account?</p>
+          </>
+        )}
+      </div>
+    );
+  }
 
-    const formData = new FormData();
-    formData.append("file", file);
-
-    try {
-      const res = await fetch("http://localhost:8080/upload", {
-        method: "POST",
-        body: formData,
-      });
-
-      const text = await res.text();
-      setStatus(text);
-    } catch (err) {
-      setStatus("Upload failed");
-    }
-  };
-
-  return (
-    <div style={{ padding: "20px" }}>
-      <h1>Secure File Vault</h1>
-
-      <input type="file" onChange={handleUpload} />
-
-      <p>{status}</p>
-    </div>
-  );
+  return <Dashboard token={token} setToken={setToken} />;
 }
 
 export default App;
